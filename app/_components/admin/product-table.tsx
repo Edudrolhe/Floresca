@@ -7,6 +7,7 @@ import { Button } from '../ui/button'
 import { Badge } from '../ui/badge'
 import { PencilIcon, TrashIcon } from 'lucide-react'
 import { DeleteDialog } from './delete-dialog'
+import { getProductImage } from '@/app/_lib/utils'
 
 type Product = {
   idProduto: number
@@ -53,7 +54,7 @@ export function ProductTable({ products }: { products: Product[] }) {
                   <div className="flex items-center gap-3">
                     <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-gray-100">
                       <Image
-                        src={`/produtos/${String(product.idProduto).padStart(2, '0')}.avif`}
+                        src={getProductImage(product.idProduto)}
                         alt={product.descricao}
                         fill
                         sizes="48px"

@@ -5,6 +5,7 @@ import ProductGrid, { type Product } from '@/app/_components/product-grid'
 import { Button } from '@/app/_components/ui/button'
 import { ArrowLeftIcon } from 'lucide-react'
 import { db, connectDatabase } from '@/src/prisma/db'
+import { getProductImage } from '@/app/_lib/utils'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -25,7 +26,7 @@ export default async function CategoryPage({ params }: Props) {
       price: p.preco,
       originalPrice: p.precoOriginal,
       parcelas: p.parcelas ?? 1,
-      image: `/produtos/${String(p.idProduto).padStart(2, '0')}.avif`,
+      image: getProductImage(p.idProduto),
       badge: p.precoOriginal && p.precoOriginal > p.preco ? 'Promoção' : '',
     }))
 

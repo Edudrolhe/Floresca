@@ -14,6 +14,7 @@ import {
   uploadProductImage,
   type ProductInput,
 } from '@/app/_lib/actions/products'
+import { getProductImage } from '@/app/_lib/utils'
 
 type Category = {
   idCategoria: number
@@ -46,7 +47,7 @@ export function ProductForm({ initialData, categorias }: ProductFormProps) {
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(
     initialData?.idProduto
-      ? `/produtos/${String(initialData.idProduto).padStart(2, '0')}.avif`
+      ? getProductImage(initialData.idProduto)
       : null
   )
 

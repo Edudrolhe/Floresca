@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db, connectDatabase } from '@/src/prisma/db'
+import { getProductImage } from '@/app/_lib/utils'
 
 export async function GET() {
   await connectDatabase()
@@ -11,7 +12,7 @@ export async function GET() {
     price: p.preco,
     originalPrice: p.precoOriginal,
     parcelas: p.parcelas ?? 1,
-    image: `/produtos/${String(p.idProduto).padStart(2, '0')}.avif`,
+    image: getProductImage(p.idProduto),
     badge: p.precoOriginal && p.precoOriginal > p.preco ? 'Promoção' : '',
   }))
 

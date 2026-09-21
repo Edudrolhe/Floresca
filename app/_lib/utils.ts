@@ -13,3 +13,12 @@ export function formatCurrency(value: number | null | undefined): string {
   if (value == null) return '-'
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
+
+const imageOverrides: Record<number, string> = {
+  2: '/produtos/09.avif',
+}
+
+export function getProductImage(idProduto: number): string {
+  if (imageOverrides[idProduto]) return imageOverrides[idProduto]
+  return `/produtos/${String(idProduto).padStart(2, '0')}.avif`
+}

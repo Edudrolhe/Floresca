@@ -2,6 +2,7 @@ import Header from '@/app/_components/header'
 import Footer from '@/app/_components/footer'
 import ProductDetail from '@/app/_components/product-detail'
 import { db, connectDatabase } from '@/src/prisma/db'
+import { getProductImage } from '@/app/_lib/utils'
 import { notFound } from 'next/navigation'
 
 type Props = {
@@ -30,7 +31,7 @@ export default async function ProductPage({ params }: Props) {
             price: product.preco,
             originalPrice: product.precoOriginal,
             parcelas: product.parcelas ?? 1,
-            image: `/produtos/${String(product.idProduto).padStart(2, '0')}.avif`,
+            image: getProductImage(product.idProduto),
             category: product.categoria,
             stock: product.quantidade,
             barcode: Number(product.codBarras),

@@ -6,6 +6,7 @@ import ProductGrid, { type Product } from './_components/product-grid'
 import SearchBar from './_components/search-bar'
 import { db, connectDatabase } from '@/src/prisma/db'
 import { auth } from '@/src/prisma/auth'
+import { getProductImage } from '@/app/_lib/utils'
 
 const weekdays = [
   'Domingo',
@@ -49,7 +50,7 @@ export default async function Home() {
     price: p.preco,
     originalPrice: p.precoOriginal,
     parcelas: p.parcelas ?? 1,
-    image: `/produtos/${String(p.idProduto).padStart(2, '0')}.avif`,
+    image: getProductImage(p.idProduto),
     badge: p.precoOriginal && p.precoOriginal > p.preco ? 'Promoção' : '',
   }))
 
