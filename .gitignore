@@ -55,4 +55,7 @@ skills-lock.json
 # Docs
 docs/
 
+# Generated documents (MCP)
+generated_documents/
+
 .env
