@@ -4,9 +4,9 @@ import BannerCarousel from './_components/banner-carousel'
 import CategoryBar from './_components/category-bar'
 import ProductGrid, { type Product } from './_components/product-grid'
 import SearchBar from './_components/search-bar'
-import { db, connectDatabase } from '@/src/prisma/db'
+import { getStoreProducts } from '@/src/backend/services/catalog.service'
 import { auth } from '@/src/prisma/auth'
-import { getProductImage } from '@/app/_lib/utils'
+import { toStoreProduct } from '@/app/_lib/store-product'
 
 const weekdays = [
   'Domingo',
@@ -42,17 +42,8 @@ function formatDate(date: Date) {
 
 export default async function Home() {
   const session = await auth()
-  await connectDatabase()
-  const produtos = await db.orm.public.Produto.all()
-  const products: Product[] = produtos.map((p) => ({
-    id: p.idProduto,
-    name: p.descricao,
-    price: p.preco,
-    originalPrice: p.precoOriginal,
-    parcelas: p.parcelas ?? 1,
-    image: getProductImage(p.idProduto),
-    badge: p.precoOriginal && p.precoOriginal > p.preco ? 'Promoção' : '',
-  }))
+  const produtos = await getStoreProducts()
+  const products: Product[] = produtos.map(toStoreProduct)
 
   const userName = session?.user?.name?.split(' ')[0] ?? 'mundo'
   const today = formatDate(new Date())

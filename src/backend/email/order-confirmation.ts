@@ -1,17 +1,8 @@
-'use server'
-
 import { Resend } from 'resend'
-import { OrderConfirmationEmail } from '@/app/_emails/order-confirmation'
+import { OrderConfirmationEmail } from '@/src/backend/email/templates/order-confirmation'
+import type { CartItem } from '@/src/domain/checkout/types'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
-
-type CartItem = {
-  id: number
-  name: string
-  price: number
-  quantity: number
-  image: string
-}
 
 type SendOrderEmailParams = {
   email: string
@@ -60,8 +51,9 @@ export async function sendOrderConfirmation(params: SendOrderEmailParams) {
 
     console.log('[Email] Order confirmation sent to', params.email, 'for order', params.vendaId, 'id:', data?.id)
     return { sent: true, id: data?.id }
-  } catch (err: any) {
-    console.error('[Email] Failed to send order confirmation:', err.message)
-    return { sent: false, reason: err.message }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.error('[Email] Failed to send order confirmation:', message)
+    return { sent: false, reason: message }
   }
 }

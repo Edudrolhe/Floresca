@@ -11,7 +11,7 @@ import {
   createVenda,
   updateVenda,
 } from '@/app/_lib/actions/vendas'
-import type { VendaInput } from '@/app/_lib/validations'
+import type { VendaInput } from '@/src/domain/sales/schemas'
 
 type Funcionario = { idFuncionario: number; nome: string }
 type Cliente = { idCliente: number; nome: string }

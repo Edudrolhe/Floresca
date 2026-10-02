@@ -1,3 +1,5 @@
+import { FRETE_GRATIS_APARTIR_DE, FRETE_PADRAO } from '@/src/domain/checkout/rules'
+
 type OrderEmailProps = {
   nome: string
   vendaId: number
@@ -18,7 +20,7 @@ export function OrderConfirmationEmail({
   status,
 }: OrderEmailProps) {
   const subtotal = itens.reduce((sum, item) => sum + item.price * item.quantity, 0)
-  const frete = subtotal >= 100 ? 0 : 15
+  const frete = subtotal >= FRETE_GRATIS_APARTIR_DE ? 0 : FRETE_PADRAO
 
   const itensHtml = itens
     .map(

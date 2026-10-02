@@ -10,7 +10,7 @@ import {
   createFuncionario,
   updateFuncionario,
 } from '@/app/_lib/actions/funcionarios'
-import type { FuncionarioInput } from '@/app/_lib/validations'
+import type { FuncionarioInput } from '@/src/domain/employee/schemas'
 
 type FuncionarioFormProps = {
   initialData?: {

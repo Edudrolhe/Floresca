@@ -2,9 +2,9 @@ import postgres from '@prisma/orm-postgres/runtime'
 
 import 'temporal-polyfill/global'
 
-import service from '../../service'
-import type { Contract } from './contract.d'
-import contractJson from './contract.json' with { type: 'json' }
+import service from '../../../service'
+import type { Contract } from '../../prisma/contract.d'
+import contractJson from '../../prisma/contract.json' with { type: 'json' }
 
 function loadComposerDatabase() {
   try {

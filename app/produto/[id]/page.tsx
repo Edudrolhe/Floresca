@@ -1,7 +1,7 @@
 import Header from '@/app/_components/header'
 import Footer from '@/app/_components/footer'
 import ProductDetail from '@/app/_components/product-detail'
-import { db, connectDatabase } from '@/src/prisma/db'
+import { getStoreProduct } from '@/src/backend/services/catalog.service'
 import { getProductImage } from '@/app/_lib/utils'
 import { notFound } from 'next/navigation'
 
@@ -15,8 +15,7 @@ export default async function ProductPage({ params }: Props) {
 
   if (isNaN(productId)) notFound()
 
-  await connectDatabase()
-  const product = await db.orm.public.Produto.where({ idProduto: productId }).first()
+  const product = await getStoreProduct(productId)
 
   if (!product) notFound()
 

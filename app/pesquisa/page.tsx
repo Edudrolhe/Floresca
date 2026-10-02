@@ -5,8 +5,8 @@ import ProductGrid, { type Product } from '@/app/_components/product-grid'
 import SearchBar from '@/app/_components/search-bar'
 import { Button } from '@/app/_components/ui/button'
 import { ArrowLeftIcon } from 'lucide-react'
-import { db, connectDatabase } from '@/src/prisma/db'
-import { getProductImage } from '@/app/_lib/utils'
+import { getStoreProducts } from '@/src/backend/services/catalog.service'
+import { toStoreProduct } from '@/app/_lib/store-product'
 
 type Props = {
   searchParams: Promise<{ q?: string }>
@@ -48,8 +48,7 @@ function matchesQuery(descricao: string, query: string): boolean {
 export default async function SearchPage({ searchParams }: Props) {
   const { q = '' } = await searchParams
 
-  await connectDatabase()
-  const allProducts = await db.orm.public.Produto.all()
+  const allProducts = await getStoreProducts()
 
   let filtered = allProducts
 
@@ -67,15 +66,7 @@ export default async function SearchPage({ searchParams }: Props) {
     })
   }
 
-  const products: Product[] = filtered.map((p) => ({
-    id: p.idProduto,
-    name: p.descricao,
-    price: p.preco,
-    originalPrice: p.precoOriginal,
-    parcelas: p.parcelas ?? 1,
-    image: getProductImage(p.idProduto),
-    badge: p.precoOriginal && p.precoOriginal > p.preco ? 'Promoção' : '',
-  }))
+  const products: Product[] = filtered.map(toStoreProduct)
 
   return (
     <div className="flex min-h-screen flex-col">

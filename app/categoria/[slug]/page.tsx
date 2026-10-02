@@ -4,8 +4,8 @@ import Footer from '@/app/_components/footer'
 import ProductGrid, { type Product } from '@/app/_components/product-grid'
 import { Button } from '@/app/_components/ui/button'
 import { ArrowLeftIcon } from 'lucide-react'
-import { db, connectDatabase } from '@/src/prisma/db'
-import { getProductImage } from '@/app/_lib/utils'
+import { getStoreProducts } from '@/src/backend/services/catalog.service'
+import { toStoreProduct } from '@/app/_lib/store-product'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -15,20 +15,11 @@ export default async function CategoryPage({ params }: Props) {
   const { slug } = await params
   const categoryName = decodeURIComponent(slug)
 
-  await connectDatabase()
-  const allProducts = await db.orm.public.Produto.all()
+  const allProducts = await getStoreProducts()
 
   const products: Product[] = allProducts
     .filter((p) => p.categoria.toUpperCase() === categoryName.toUpperCase())
-    .map((p) => ({
-      id: p.idProduto,
-      name: p.descricao,
-      price: p.preco,
-      originalPrice: p.precoOriginal,
-      parcelas: p.parcelas ?? 1,
-      image: getProductImage(p.idProduto),
-      badge: p.precoOriginal && p.precoOriginal > p.preco ? 'Promoção' : '',
-    }))
+    .map(toStoreProduct)
 
   const displayName = categoryName.charAt(0).toUpperCase() + categoryName.slice(1).toLowerCase()
 
