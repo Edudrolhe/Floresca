@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { db, connectDatabase } from '@/src/prisma/db'
 import { toPlainDate } from '@/app/_lib/utils'
-import { requireAdmin } from '@/app/_lib/server-utils'
+import { requireAdmin, getNextId } from '@/app/_lib/server-utils'
 import { VendaSchema, type VendaInput } from '@/app/_lib/validations'
 
 export type { VendaInput }
@@ -12,26 +12,20 @@ export type { VendaInput }
 export async function getVendas() {
   await requireAdmin()
   await connectDatabase()
-  const result = await db.transaction(async (tx: any) => {
-    return tx.unsafe(`
-      SELECT v.*, 
-             f."nome" AS "funcionarioNome",
-             c."nome" AS "clienteNome",
-             fp."descricao" AS "formaPagtoNome"
-      FROM "Venda" v
-      LEFT JOIN "Funcionario" f ON v."idFuncionario" = f."idFunconario"
-      LEFT JOIN "Cliente" c ON v."idCliente" = c."idCliente"
-      LEFT JOIN "FormaPagto" fp ON v."idFormaPgto" = fp."idFormaPgto"
-      ORDER BY v."idVenda" DESC
-    `)
-  })
-  return result.rows
+  const rows = (await db.orm.public.Venda.all()) as any[]
+  return rows.sort((a, b) => Number(b.idVenda) - Number(a.idVenda))
 }
 
 export async function getVenda(id: number) {
   await requireAdmin()
   await connectDatabase()
   return db.orm.public.Venda.where({ idVenda: id } as any).first() as any
+}
+
+export async function getItensVenda(idVenda: number) {
+  await requireAdmin()
+  await connectDatabase()
+  return (await db.orm.public.ItemVenda.where({ idVenda } as any).all()) as any[]
 }
 
 export async function getFuncionarios() {
@@ -58,19 +52,22 @@ export async function getProdutos() {
   return db.orm.public.Produto.all() as any
 }
 
-async function getNextId(tx: any): Promise<number> {
-  const result = await tx.unsafe('SELECT COALESCE(MAX("idVenda"), 0) + 1 AS next_id FROM "Venda" FOR UPDATE')
-  return result.rows[0].next_id
+function parseVenda(data: VendaInput) {
+  const result = VendaSchema.safeParse(data)
+  if (!result.success) {
+    throw new Error(result.error.issues[0]?.message ?? 'Dados da venda inválidos')
+  }
+  return result.data
 }
 
 export async function createVenda(data: VendaInput) {
   await requireAdmin()
   await connectDatabase()
 
-  const parsed = VendaSchema.parse(data)
+  const parsed = parseVenda(data)
 
   await db.transaction(async (tx: any) => {
-    const nextId = await getNextId(tx)
+    const nextId = await getNextId(tx, 'Venda')
 
     await tx.orm.public.Venda.create({
       idVenda: nextId,
@@ -99,7 +96,7 @@ export async function updateVenda(id: number, data: VendaInput) {
   await requireAdmin()
   await connectDatabase()
 
-  const parsed = VendaSchema.parse(data)
+  const parsed = parseVenda(data)
 
   await db.transaction(async (tx: any) => {
     await tx.orm.public.ItemVenda.where({ idVenda: id } as any).delete()

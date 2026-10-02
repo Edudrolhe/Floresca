@@ -3,11 +3,10 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useSession } from 'next-auth/react'
+import { useSession, signOut } from 'next-auth/react'
 import { MenuIcon, TruckIcon, LogInIcon, ShieldIcon, HeartIcon, ShoppingCartIcon, LogOutIcon } from 'lucide-react'
 import { Button } from './ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetBody } from './ui/sheet'
-import { adminSignOut } from '@/app/_lib/actions/auth'
 
 const categories = [
   { name: 'Arranjos', slug: 'ARRANJOS', icon: '/svg/arranjo.svg' },
@@ -62,11 +61,14 @@ export default function Header() {
                   <ShieldIcon className="size-5 text-purple-700" />
                 </Button>
               </Link>
-              <form action={adminSignOut}>
-                <Button variant="ghost" size="icon" type="submit" className="shrink-0">
-                  <LogOutIcon className="size-5 text-purple-700" />
-                </Button>
-              </form>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0"
+                onClick={() => signOut({ redirectTo: '/' })}
+              >
+                <LogOutIcon className="size-5 text-purple-700" />
+              </Button>
             </>
           ) : (
             <Link href="/login">
@@ -162,12 +164,14 @@ export default function Header() {
                     Painel Admin
                   </Button>
                 </Link>
-                <form action={adminSignOut}>
-                  <Button variant="destructive" type="submit" className="w-full">
-                    <LogOutIcon className="mr-2 size-4" />
-                    Sair
-                  </Button>
-                </form>
+                <Button
+                  variant="destructive"
+                  className="w-full"
+                  onClick={() => signOut({ redirectTo: '/' })}
+                >
+                  <LogOutIcon className="mr-2 size-4" />
+                  Sair
+                </Button>
               </div>
             ) : (
               <Link href="/login" onClick={() => setOpen(false)}>

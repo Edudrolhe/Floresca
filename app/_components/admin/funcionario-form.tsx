@@ -56,8 +56,9 @@ export function FuncionarioForm({ initialData }: FuncionarioFormProps) {
       } else {
         await createFuncionario(data)
       }
-    } catch {
-      setError('Erro ao salvar funcionário. Tente novamente.')
+    } catch (e: any) {
+      if (e?.digest?.startsWith?.('NEXT_REDIRECT')) throw e
+      setError(e?.message || 'Erro ao salvar funcionário. Tente novamente.')
       setLoading(false)
     }
   }

@@ -117,8 +117,9 @@ export function ProductForm({ initialData, categorias }: ProductFormProps) {
 
       router.push('/admin')
       router.refresh()
-    } catch {
-      setError('Erro ao salvar produto. Tente novamente.')
+    } catch (e: any) {
+      if (e?.digest?.startsWith?.('NEXT_REDIRECT')) throw e
+      setError(e?.message || 'Erro ao salvar produto. Tente novamente.')
       setLoading(false)
     }
   }

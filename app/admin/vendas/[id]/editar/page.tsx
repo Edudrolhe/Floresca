@@ -1,6 +1,13 @@
 import { notFound } from 'next/navigation'
 import { VendaForm } from '@/app/_components/admin/venda-form'
-import { getVenda, getFuncionarios, getClientes, getFormasPagto, getProdutos } from '@/app/_lib/actions/vendas'
+import {
+  getVenda,
+  getItensVenda,
+  getFuncionarios,
+  getClientes,
+  getFormasPagto,
+  getProdutos,
+} from '@/app/_lib/actions/vendas'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -12,8 +19,9 @@ export default async function EditVendaPage({ params }: Props) {
 
   if (isNaN(vendaId)) notFound()
 
-  const [venda, funcionarios, clientes, formasPagto, produtos] = await Promise.all([
+  const [venda, itens, funcionarios, clientes, formasPagto, produtos] = await Promise.all([
     getVenda(vendaId),
+    getItensVenda(vendaId),
     getFuncionarios(),
     getClientes(),
     getFormasPagto(),
@@ -21,6 +29,11 @@ export default async function EditVendaPage({ params }: Props) {
   ])
 
   if (!venda) notFound()
+
+  const idProduto =
+    itens[0]?.idProduto ??
+    produtos.find((p: any) => p.descricao === venda.produto)?.idProduto ??
+    0
 
   return (
     <div className="space-y-6">
@@ -33,6 +46,7 @@ export default async function EditVendaPage({ params }: Props) {
         initialData={{
           idVenda: venda.idVenda,
           dataVenda: venda.dataVenda?.toString() ?? '',
+          idProduto: Number(idProduto),
           produto: venda.produto,
           quantidade: venda.quantidade,
           preco: venda.preco,

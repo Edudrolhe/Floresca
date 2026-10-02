@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { signIn } from 'next-auth/react'
+import { signIn, useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -9,6 +9,7 @@ import { Label } from './ui/label'
 
 export function LoginForm() {
   const router = useRouter()
+  const { update } = useSession()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -29,6 +30,7 @@ export function LoginForm() {
       setError('Email ou senha inválidos')
       setLoading(false)
     } else {
+      await update()
       router.push('/admin')
       router.refresh()
     }

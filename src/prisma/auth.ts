@@ -1,4 +1,4 @@
-import NextAuth from 'next-auth'
+import NextAuth, { customFetch } from 'next-auth'
 import Google from 'next-auth/providers/google'
 import Credentials from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
@@ -44,6 +44,30 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      [customFetch]: async (...args: Parameters<typeof fetch>) => {
+        const res = await fetch(...args)
+        const input = args[0]
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : input.url
+        if (!url.includes('/.well-known/openid-configuration')) return res
+        const text = await res.text()
+        let patched = text
+        try {
+          const metadata = JSON.parse(text)
+          metadata.authorization_response_iss_parameter_supported = false
+          patched = JSON.stringify(metadata)
+        } catch {
+          patched = text
+        }
+        return new Response(patched, {
+          status: res.status,
+          headers: { 'content-type': 'application/json' },
+        })
+      },
     }),
     Credentials({
       name: 'credentials',

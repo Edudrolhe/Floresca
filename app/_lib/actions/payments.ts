@@ -5,6 +5,7 @@ import { db, connectDatabase } from '@/src/prisma/db'
 import { CheckoutSchema } from '@/app/_lib/validations'
 import { toPlainDate } from '@/app/_lib/utils'
 import { MercadoPagoConfig, Preference, Payment } from 'mercadopago'
+import { getNextId } from '@/app/_lib/server-utils'
 import { sendOrderConfirmation } from '@/app/_lib/actions/email'
 
 const client = new MercadoPagoConfig({
@@ -46,8 +47,7 @@ async function createVendaRecord(validated: any, cartItems: CartItem[], total: n
   await connectDatabase()
 
   const result = await db.transaction(async (tx: any) => {
-    const idResult = await tx.unsafe('SELECT COALESCE(MAX("idVenda"), 0) + 1 AS next_id FROM "Venda" FOR UPDATE')
-    const nextId = idResult.rows[0].next_id
+    const nextId = await getNextId(tx, 'Venda')
 
     const produtoStr = cartItems.map((i) => i.name).join(', ')
     const quantidadeTotal = cartItems.reduce((sum, i) => sum + i.quantity, 0)
@@ -194,7 +194,7 @@ export async function processCardPayment(
     const mercadoPagoId = String((paymentResponse as any).id)
 
     let statusVenda = 'pendente'
-    if (paymentStatus === 'approved') statusVenda = 'pago'
+    if (paymentStatus === 'approved') statusVenda = 'aprovado'
     else if (paymentStatus === 'rejected') statusVenda = 'cancelado'
     else if (paymentStatus === 'pending') statusVenda = 'pendente'
 
@@ -216,7 +216,7 @@ export async function processCardPayment(
         total,
         metodoPagamento: 'credit_card',
         endereco,
-        status: 'pago',
+        status: 'aprovado',
       }).catch((err) => console.error('[Email] Failed to send card order email:', err))
 
       return { success: true, vendaId: venda }

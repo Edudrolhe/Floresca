@@ -1,0 +1,10 @@
+# Nunca enviar segredos locais no bundle do deploy
+.env
+.env.*
+!.env.example
+
+# Artefatos locais
+.vercel
+node_modules
+.next
+*.log

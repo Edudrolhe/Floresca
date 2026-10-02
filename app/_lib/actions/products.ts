@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { writeFile, unlink } from 'fs/promises'
 import path from 'path'
 import { db, connectDatabase } from '@/src/prisma/db'
-import { requireAdmin } from '@/app/_lib/server-utils'
+import { requireAdmin, getNextId } from '@/app/_lib/server-utils'
 import { ProductSchema, type ProductInput } from '@/app/_lib/validations'
 
 export type { ProductInput }
@@ -29,8 +29,7 @@ export async function createProduct(data: ProductInput) {
   const parsed = ProductSchema.parse(data)
 
   const result = await db.transaction(async (tx: any) => {
-    const idResult = await tx.unsafe('SELECT COALESCE(MAX("idProduto"), 0) + 1 AS next_id FROM "Produto" FOR UPDATE')
-    const nextId = idResult.rows[0].next_id
+    const nextId = await getNextId(tx, 'Produto')
 
     await tx.orm.public.Produto.create({
       idProduto: nextId,

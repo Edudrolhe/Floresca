@@ -22,6 +22,7 @@ type VendaFormProps = {
   initialData?: {
     idVenda: number
     dataVenda: string
+    idProduto: number
     produto: string
     quantidade: number
     preco: number
@@ -56,7 +57,7 @@ export function VendaForm({
     initialData?.idCliente?.toString() || ''
   )
   const [selectedProduto, setSelectedProduto] = useState<string>(
-    initialData?.produto || ''
+    initialData?.idProduto?.toString() || ''
   )
   const [selectedFormaPgto, setSelectedFormaPgto] = useState<string>(
     initialData?.idFormaPgto?.toString() || ''
@@ -66,6 +67,22 @@ export function VendaForm({
     return (value: string | null) => setter(value ?? '')
   }
 
+  const produtoItems = Object.fromEntries(
+    produtos.map((p) => [
+      p.idProduto.toString(),
+      `${p.descricao} - ${p.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`,
+    ])
+  )
+  const funcionarioItems = Object.fromEntries(
+    funcionarios.map((f) => [f.idFuncionario.toString(), f.nome])
+  )
+  const clienteItems = Object.fromEntries(
+    clientes.map((c) => [c.idCliente.toString(), c.nome])
+  )
+  const formaPagtoItems = Object.fromEntries(
+    formasPagto.map((f) => [f.idFormaPgto.toString(), f.descricao])
+  )
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true)
@@ -73,14 +90,14 @@ export function VendaForm({
 
     const formData = new FormData(e.currentTarget)
 
-    const produtoSelecionado = produtos.find((p) => p.descricao === selectedProduto)
+    const produtoSelecionado = produtos.find((p) => p.idProduto === Number(selectedProduto))
     const quantidade = Number(formData.get('quantidade'))
     const preco = produtoSelecionado?.preco || 0
     const totalVenda = preco * quantidade
 
     const data: VendaInput = {
       dataVenda: formData.get('dataVenda') as string,
-      produto: selectedProduto,
+      produto: produtoSelecionado?.descricao || '',
       quantidade,
       preco,
       totalVenda,
@@ -96,8 +113,9 @@ export function VendaForm({
       } else {
         await createVenda(data)
       }
-    } catch {
-      setError('Erro ao salvar venda. Tente novamente.')
+    } catch (e: any) {
+      if (e?.digest?.startsWith?.('NEXT_REDIRECT')) throw e
+      setError(e?.message || 'Erro ao salvar venda. Tente novamente.')
       setLoading(false)
     }
   }
@@ -134,13 +152,14 @@ export function VendaForm({
               <Select
                 value={selectedProduto}
                 onValueChange={handleSelect(setSelectedProduto)}
+                items={produtoItems}
               >
                 <SelectTrigger className="h-10 text-black">
                   <SelectValue placeholder="Selecione o produto" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos.map((p) => (
-                    <SelectItem key={p.idProduto} value={p.descricao}>
+                    <SelectItem key={p.idProduto} value={p.idProduto.toString()}>
                       {p.descricao} - {p.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                     </SelectItem>
                   ))}
@@ -168,6 +187,7 @@ export function VendaForm({
               <Select
                 value={selectedFormaPgto}
                 onValueChange={handleSelect(setSelectedFormaPgto)}
+                items={formaPagtoItems}
               >
                 <SelectTrigger className="h-10 text-black">
                   <SelectValue placeholder="Selecione" />
@@ -217,6 +237,7 @@ export function VendaForm({
               <Select
                 value={selectedFuncionario}
                 onValueChange={handleSelect(setSelectedFuncionario)}
+                items={funcionarioItems}
               >
                 <SelectTrigger className="h-10 text-black">
                   <SelectValue placeholder="Selecione o funcionário" />
@@ -236,6 +257,7 @@ export function VendaForm({
               <Select
                 value={selectedCliente}
                 onValueChange={handleSelect(setSelectedCliente)}
+                items={clienteItems}
               >
                 <SelectTrigger className="h-10 text-black">
                   <SelectValue placeholder="Selecione o cliente" />

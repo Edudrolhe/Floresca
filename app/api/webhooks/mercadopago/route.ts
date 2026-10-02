@@ -73,10 +73,9 @@ export async function POST(request: NextRequest) {
     }
 
     await db.transaction(async (tx: any) => {
-      await tx.unsafe(
-        `UPDATE "Venda" SET "status" = $1 WHERE "idVenda" = $2`,
-        [status, Number(vendaId)]
-      )
+      await tx.orm.public.Venda.where({ idVenda: Number(vendaId) } as any).update({
+        status,
+      } as any)
     })
 
     return NextResponse.json({ received: true })

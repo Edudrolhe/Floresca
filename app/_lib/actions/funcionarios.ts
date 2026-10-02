@@ -4,15 +4,10 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { db, connectDatabase } from '@/src/prisma/db'
 import { toPlainDate } from '@/app/_lib/utils'
-import { requireAdmin } from '@/app/_lib/server-utils'
+import { requireAdmin, getNextId } from '@/app/_lib/server-utils'
 import { FuncionarioSchema, type FuncionarioInput } from '@/app/_lib/validations'
 
 export type { FuncionarioInput }
-
-async function getNextId(table: string, idColumn: string, tx: any): Promise<number> {
-  const result = await tx.unsafe(`SELECT COALESCE(MAX("${idColumn}"), 0) + 1 AS next_id FROM "${table}" FOR UPDATE`)
-  return result.rows[0].next_id
-}
 
 export async function getFuncionarios() {
   await requireAdmin()
@@ -33,10 +28,10 @@ export async function createFuncionario(data: FuncionarioInput) {
   const parsed = FuncionarioSchema.parse(data)
 
   await db.transaction(async (tx: any) => {
-    const nextId = await getNextId('Funcionario', 'idFunconario', tx)
+    const nextId = await getNextId(tx, 'Funcionario')
 
     await tx.orm.public.Funcionario.create({
-      idFunconario: nextId,
+      idFuncionario: nextId,
       nome: parsed.nome,
       cpf: parsed.cpf,
       telefone: parsed.telefone,

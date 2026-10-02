@@ -1,8 +1,15 @@
 import Link from 'next/link'
 import { Button } from '@/app/_components/ui/button'
 import { Card, CardContent } from '@/app/_components/ui/card'
-import { PlusIcon, ShoppingCartIcon } from 'lucide-react'
+import {
+  PlusIcon,
+  ShoppingCartIcon,
+  DollarSignIcon,
+  ClockIcon,
+  XCircleIcon,
+} from 'lucide-react'
 import { VendaTable } from '@/app/_components/admin/venda-table'
+import { formatCurrency } from '@/app/_lib/utils'
 import { getVendas, getFuncionarios, getClientes, getFormasPagto } from '@/app/_lib/actions/vendas'
 
 export default async function VendasPage() {
@@ -24,6 +31,44 @@ export default async function VendasPage() {
     formaPagtoNome: formasPagto.find((f: any) => f.idFormaPgto === v.idFormaPgto)?.descricao || null,
   }))
 
+  const faturamento = vendas.reduce(
+    (sum: number, v: any) => sum + Number(v.totalVenda || 0),
+    0
+  )
+  const pendentes = vendas.filter((v: any) => v.status === 'pendente').length
+  const canceladas = vendas.filter((v: any) => v.status === 'cancelado').length
+
+  const stats = [
+    {
+      label: 'Total de Vendas',
+      value: vendas.length,
+      icon: ShoppingCartIcon,
+      color: 'text-purple-600',
+      bg: 'bg-purple-50',
+    },
+    {
+      label: 'Faturamento',
+      value: formatCurrency(faturamento),
+      icon: DollarSignIcon,
+      color: 'text-green-600',
+      bg: 'bg-green-50',
+    },
+    {
+      label: 'Pendentes',
+      value: pendentes,
+      icon: ClockIcon,
+      color: 'text-amber-600',
+      bg: 'bg-amber-50',
+    },
+    {
+      label: 'Canceladas',
+      value: canceladas,
+      icon: XCircleIcon,
+      color: 'text-red-600',
+      bg: 'bg-red-50',
+    },
+  ]
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -39,17 +84,21 @@ export default async function VendasPage() {
         </Link>
       </div>
 
-      <Card>
-        <CardContent className="flex items-center gap-4 p-4">
-          <div className="rounded-lg bg-purple-50 p-3">
-            <ShoppingCartIcon className="size-5 text-purple-600" />
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Total de Vendas</p>
-            <p className="text-xl font-bold text-gray-900">{vendas.length}</p>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <Card key={stat.label}>
+            <CardContent className="flex items-center gap-4 p-4">
+              <div className={`rounded-lg p-3 ${stat.bg}`}>
+                <stat.icon className={`size-5 ${stat.color}`} />
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">{stat.label}</p>
+                <p className="text-xl font-bold text-gray-900">{stat.value}</p>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
       <VendaTable vendas={vendas} />
     </div>

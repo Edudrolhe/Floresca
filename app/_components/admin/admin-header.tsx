@@ -2,10 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { signOut } from 'next-auth/react'
 import { Button } from '../ui/button'
 import { MenuIcon, LogOutIcon, HomeIcon, PackageIcon, ShoppingCartIcon, UsersIcon } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetBody } from '../ui/sheet'
-import { adminSignOut } from '@/app/_lib/actions/auth'
 
 type AdminHeaderProps = {
   userName: string | null
@@ -45,11 +45,14 @@ export function AdminHeader({ userName, userInitial }: AdminHeaderProps) {
                 {userInitial}
               </div>
               <span className="text-sm font-medium text-white">{userName}</span>
-              <form action={adminSignOut}>
-                <Button variant="ghost" size="icon" type="submit" className="size-8 text-white hover:bg-purple-600 hover:text-white">
-                  <LogOutIcon className="size-4" />
-                </Button>
-              </form>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8 text-white hover:bg-purple-600 hover:text-white"
+                onClick={() => signOut({ redirectTo: '/' })}
+              >
+                <LogOutIcon className="size-4" />
+              </Button>
             </div>
           )}
           <Button variant="ghost" size="icon" className="size-10 text-white hover:bg-purple-600 hover:text-white md:hidden" onClick={() => setOpen(true)}>
@@ -82,11 +85,14 @@ export function AdminHeader({ userName, userInitial }: AdminHeaderProps) {
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900">{userName}</p>
                 </div>
-                <form action={adminSignOut}>
-                  <Button variant="ghost" size="icon" type="submit" className="size-9 text-gray-500 hover:text-red-600">
-                    <LogOutIcon className="size-4" />
-                  </Button>
-                </form>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-9 text-gray-500 hover:text-red-600"
+                  onClick={() => signOut({ redirectTo: '/' })}
+                >
+                  <LogOutIcon className="size-4" />
+                </Button>
               </div>
             </div>
           )}
