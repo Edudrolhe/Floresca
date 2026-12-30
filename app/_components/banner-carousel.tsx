@@ -7,12 +7,6 @@ import { Button } from './ui/button'
 
 const slides = [
   {
-    id: 1,
-    image: '/Banner.png',
-    title: 'Floresca Floricultura',
-    subtitle: 'As melhores flores da região',
-  },
-  {
     id: 2,
     image: '/produtos/01.avif',
     title: 'Buquê de Rosas',
